@@ -43,7 +43,7 @@ public abstract class TestBase {
 
     @BeforeEach
     void setUp() throws IOException {
-        client = new FastCacheAsyncStandaloneClient("127.0.0.1",50000,0,  Duration.ofSeconds(3600)){
+        client = new FastCacheAsyncStandaloneClient("127.0.0.1",40000,0,  Duration.ofSeconds(3600)){
             @Override
             public Duration getDefaultTtl() {
                 return getTestTtl();

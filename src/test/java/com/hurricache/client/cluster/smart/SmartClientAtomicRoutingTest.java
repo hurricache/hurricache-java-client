@@ -35,7 +35,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
 
         // Create with int
         KeyHintData hint = client.create(key, vi(100)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Exchange on MASTER
         client.setMode(Mode.MASTER);
@@ -57,7 +57,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
 
         // Create with double
         KeyHintData hint = client.create(key, vd(3.14)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Exchange double with double on MASTER
         client.setMode(Mode.MASTER);
@@ -78,7 +78,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
 
         // Create with double on MASTER
         KeyHintData hint = client.create(key, vd(3.14)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Exchange double with int on MASTER - should return INVALID_ARGUMENT
         client.setMode(Mode.MASTER);
@@ -102,7 +102,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
 
         // Create with bytes on MASTER
         KeyHintData hint = client.create(key, v("hello")).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Exchange bytes with int on MASTER - should return INVALID_ARGUMENT
         client.setMode(Mode.MASTER);
@@ -128,7 +128,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_add_int_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vi(10)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAdd returns OLD value on MASTER
         client.setMode(Mode.MASTER);
@@ -149,7 +149,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_add_double_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vd(10.5)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAdd double with int on MASTER - should succeed and convert to double
         client.setMode(Mode.MASTER);
@@ -170,7 +170,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_add_bytes_invalid_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, v("hello")).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAdd on bytes on MASTER - should return INVALID_ARGUMENT
         client.setMode(Mode.MASTER);
@@ -196,7 +196,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_add_int_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vi(10)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAdd returns OLD value on MASTER
         client.setMode(Mode.MASTER);
@@ -217,7 +217,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_add_negative_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vi(10)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Returns OLD value on MASTER
         client.setMode(Mode.MASTER);
@@ -237,7 +237,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_add_double_double_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vd(10.5)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAdd double with double on MASTER
         client.setMode(Mode.MASTER);
@@ -262,7 +262,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_sub_int_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vi(100)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicSub returns OLD value on MASTER
         client.setMode(Mode.MASTER);
@@ -283,7 +283,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_sub_double_double_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vd(50.0)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicSub double with double on MASTER
         client.setMode(Mode.MASTER);
@@ -304,7 +304,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_sub_negative_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vi(10)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Returns OLD value on MASTER
         client.setMode(Mode.MASTER);
@@ -328,7 +328,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_and_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vi(255)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAnd returns OLD value on MASTER
         client.setMode(Mode.MASTER);
@@ -348,7 +348,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_and_mask_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vi(255)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAnd returns OLD value on MASTER
         client.setMode(Mode.MASTER);
@@ -367,7 +367,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_and_double_invalid_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, vd(3.14)).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAnd on double on MASTER - should return INVALID_ARGUMENT
         client.setMode(Mode.MASTER);
@@ -389,7 +389,7 @@ public class SmartClientAtomicRoutingTest extends TestBaseCluster {
         String key = "atomic_and_bytes_invalid_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, v("hello")).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // atomicAnd on bytes on MASTER - should return INVALID_ARGUMENT
         client.setMode(Mode.MASTER);

@@ -36,7 +36,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
 
         KeyHintData hint = client.createVector(key, new ArrayList<>()).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Integer size = client.setMode(Mode.MASTER).getSize(key, hint).get();
         assertEquals(0, size);
@@ -53,7 +53,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
 
         KeyHintData hint = client.createVector(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         List<Variant> stream = client.setMode(Mode.MASTER).getVector(key, hint).get();
         assertEquals(3, stream.size());
@@ -72,7 +72,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
 
         KeyHintData hint = client.createVector(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         List<Variant> stream = client.setMode(Mode.MASTER).getVector(key, hint).get();
         assertEquals(3, stream.size());
@@ -91,7 +91,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
 
         KeyHintData hint = client.createVector(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         List<Variant> stream = client.setMode(Mode.MASTER).getVector(key, hint).get();
         assertEquals(3, stream.size());
@@ -113,7 +113,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         String key = "vector_add_ends_" + UUID.randomUUID();
 
         KeyHintData hint = client.createVector(key, List.of(v("middle"))).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Add to tail on MASTER
         client.setMode(Mode.MASTER);
@@ -139,7 +139,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("first"), v("middle"), v("last"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Variant head = client.setMode(Mode.MASTER).peekHead(key, hint).get();
         assertNotNull(head);
@@ -163,7 +163,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("first"), v("middle"), v("last"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // GetAndDeleteHead on MASTER
         client.setMode(Mode.MASTER);
@@ -190,7 +190,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("first"), v("middle"), v("last"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // DeleteHead on MASTER
         client.setMode(Mode.MASTER);
@@ -219,7 +219,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("first"), vi(42), vd(3.14));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Variant element = client.setMode(Mode.MASTER).getAt(key, hint, 1).get();
         assertNotNull(element);
@@ -237,7 +237,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("1"), v("2"), v("3"), v("4"), v("5"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // GetAndDeleteElementAtPosition on MASTER
         client.setMode(Mode.MASTER);
@@ -258,7 +258,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("1"), v("2"), v("3"), v("4"), v("5"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // DeleteElementAtPosition on MASTER
         client.setMode(Mode.MASTER);
@@ -278,7 +278,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("a"), v("b"), v("a"), v("c"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+       waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // DeleteFromContainerByKeyValue on MASTER
         client.setMode(Mode.MASTER);

@@ -56,7 +56,7 @@ public abstract class TestStandAlone {
 
     @BeforeEach
     void setUp() throws IOException {
-        client = new FastCacheAsyncSimpleClient("127.0.0.1", 50000, 0, Duration.ofSeconds(5)) {
+        client = new FastCacheAsyncSimpleClient("127.0.0.1", 40000, 0, Duration.ofSeconds(5)) {
             @Override
             public Duration getDefaultTtl() {
                 return Duration.ofMinutes(5);

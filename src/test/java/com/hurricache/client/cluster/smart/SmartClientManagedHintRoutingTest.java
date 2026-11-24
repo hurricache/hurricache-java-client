@@ -172,7 +172,8 @@ public class SmartClientManagedHintRoutingTest extends TestBaseCluster {
 
         Map<Payload, Variant> initial = new HashMap<>();
         initial.put(p("f1"), v("v1"));
-        client.createMap(key, hint, initial).get();
+        KeyHintData keyHint = client.createMap(key, hint, initial).get();
+        assertEquals(hint, keyHint);
         waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key, hint).get()
                 && client.setMode(Mode.MASTER).containsKey(key, hint).get());
 
