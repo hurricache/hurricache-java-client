@@ -75,7 +75,8 @@ public abstract class TestBaseCluster {
     void setUp() throws IOException {
         client = new FastCacheAsyncSmartClient(List.of("192.168.0.123:51000",
                                                        "192.168.0.123:61000",
-                                                       "192.168.0.123:21000"), 0, Duration.ofSeconds(10)) {
+                                                       "192.168.0.123:21000"), 0, Duration.ofSeconds(10),
+                                               TlsTestConfig.fromSystemProperties()) {
             @Override
             public Duration getDefaultTtl() {
                 return getTestTtl();

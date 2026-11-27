@@ -1,5 +1,6 @@
 package com.hurricache.client.cluster.stress;
 
+import com.hurricache.StressErrors;
 import com.hurricache.TestBaseCluster;
 import com.hurricache.client.intf.KeyHintData;
 import com.hurricache.client.intf.Mode;
@@ -14,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -258,7 +260,7 @@ public abstract class BaseClusterStressTest extends TestBaseCluster {
             long opStart = System.nanoTime();
             CompletableFuture<?> f;
             try {
-                f = action.apply(i);
+                f = StressErrors.tolerateStale(action.apply(i));
             } catch (Exception e) {
                 semaphore.release();
                 m.record(System.nanoTime() - opStart, e);
@@ -303,7 +305,7 @@ public abstract class BaseClusterStressTest extends TestBaseCluster {
                         long opStart = System.nanoTime();
                         CompletableFuture<?> f;
                         try {
-                            f = action.apply(threadId, i);
+                            f = StressErrors.tolerateStale(action.apply(threadId, i));
                         } catch (Exception e) {
                             semaphore.release();
                             m.record(System.nanoTime() - opStart, e);
@@ -364,7 +366,15 @@ public abstract class BaseClusterStressTest extends TestBaseCluster {
         for (int i = 0; i < iterations; i++) {
             CompletableFuture<?> f = action.apply(i);
             if (f != null) {
-                f.get();
+                try {
+                    f.get();
+                } catch (ExecutionException e) {
+                    // Параллельные записи в один ключ могут применяться вразнобой —
+                    // честный STALE_WRITE (ABORTED) это ожидаемый исход, а не ошибка.
+                    if (!StressErrors.isStaleWrite(e)) {
+                        throw e;
+                    }
+                }
             }
         }
     }

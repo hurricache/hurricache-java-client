@@ -75,6 +75,7 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
     private final int defaultClientId;
     private final Duration defaultTimeout;
     private final Duration readyTimeout = Duration.ofSeconds(60);
+    private final TlsConfig tls;
 
     final AtomicReference<RoutingInfo> routing_info = new AtomicReference<>(new RoutingInfo(1024,
                                                                                             new ConcurrentHashMap<>(),
@@ -110,6 +111,14 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
                                      int defaultClientId,
                                      Duration timeout,
                                      int defaultCompressionThreshold) {
+        this(coordinatorAddresses, defaultClientId, timeout, defaultCompressionThreshold, null);
+    }
+
+    public FastCacheAsyncSmartClient(List<String> coordinatorAddresses,
+                                     int defaultClientId,
+                                     Duration timeout,
+                                     int defaultCompressionThreshold,
+                                     TlsConfig tls) {
         if (coordinatorAddresses == null || coordinatorAddresses.isEmpty()) {
             throw new IllegalArgumentException("Coordinator addresses list cannot be empty");
         }
@@ -117,20 +126,18 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
         this.defaultClientId = defaultClientId;
         this.defaultTimeout = timeout;
         this.defaultCompressionThreshold = defaultCompressionThreshold;
+        this.tls = tls;
         initCoordinatorChannel(0);
         this.scheduledExecutorService.scheduleAtFixedRate(this::init, 0, 30, TimeUnit.SECONDS);
     }
 
     public FastCacheAsyncSmartClient(List<String> coordinatorAddresses, int defaultClientId, Duration timeout) {
-        if (coordinatorAddresses == null || coordinatorAddresses.isEmpty()) {
-            throw new IllegalArgumentException("Coordinator addresses list cannot be empty");
-        }
-        this.coordinatorAddresses = List.copyOf(coordinatorAddresses);
-        this.defaultClientId = defaultClientId;
-        this.defaultTimeout = timeout;
-        this.defaultCompressionThreshold = DEFAULT_COMPRESSION_THRESHOLD;
-        initCoordinatorChannel(0);
-        this.scheduledExecutorService.scheduleAtFixedRate(this::init, 0, 30, TimeUnit.SECONDS);
+        this(coordinatorAddresses, defaultClientId, timeout, DEFAULT_COMPRESSION_THRESHOLD, null);
+    }
+
+    public FastCacheAsyncSmartClient(List<String> coordinatorAddresses, int defaultClientId, Duration timeout,
+                                     TlsConfig tls) {
+        this(coordinatorAddresses, defaultClientId, timeout, DEFAULT_COMPRESSION_THRESHOLD, tls);
     }
 
     public FastCacheAsyncSmartClient(String coordinatorHost,
@@ -153,7 +160,13 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
             }
         }
 
-        ManagedChannel newChannel = ManagedChannelBuilder.forTarget(address).directExecutor().usePlaintext().build();
+        NettyChannelBuilder channelBuilder = NettyChannelBuilder.forTarget(address).directExecutor();
+        if (tls != null) {
+            tls.applyTo(channelBuilder);
+        } else {
+            channelBuilder.usePlaintext();
+        }
+        ManagedChannel newChannel = channelBuilder.build();
 
         activeCoordinatorChannel.set(newChannel);
         activeCoordinatorStub.set(CoordinatorServiceGrpc.newStub(newChannel));
@@ -248,10 +261,15 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
     }
 
     private HurriCacheClientInterface newFastCacheClient(String target) {
-        return new FastCacheAsyncSimpleClient(NettyChannelBuilder.forTarget(target).flowControlWindow(4 * 1024 * 1024)
-                                                      .maxInboundMessageSize(64 * 1024 * 1024)
-                                                      .usePlaintext()
-                                                      .build(),
+        NettyChannelBuilder channelBuilder = NettyChannelBuilder.forTarget(target)
+                .flowControlWindow(4 * 1024 * 1024)
+                .maxInboundMessageSize(64 * 1024 * 1024);
+        if (tls != null) {
+            tls.applyTo(channelBuilder);
+        } else {
+            channelBuilder.usePlaintext();
+        }
+        return new FastCacheAsyncSimpleClient(channelBuilder.build(),
                                               defaultClientId,
                                               defaultTimeout,
                                               getDefaultCompressionThreshold(),

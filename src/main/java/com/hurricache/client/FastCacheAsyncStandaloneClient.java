@@ -37,6 +37,15 @@ public class FastCacheAsyncStandaloneClient implements HurriCacheClientInterface
         delegate = new FastCacheAsyncSimpleClient(host, port, defaultClientId,timeout, getDefaultCompressionThreshold());
     }
 
+    public FastCacheAsyncStandaloneClient(String host,
+                                      int port,
+                                      int defaultClientId,
+                                      Duration timeout,
+                                      TlsConfig tls
+                                      ) {
+        delegate = new FastCacheAsyncSimpleClient(host, port, defaultClientId, timeout, getDefaultCompressionThreshold(), tls);
+    }
+
     // =========================================================================
     // DELEGATE INTERFACE BASE METHODS
     // =========================================================================

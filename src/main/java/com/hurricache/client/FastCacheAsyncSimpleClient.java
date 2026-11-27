@@ -91,10 +91,24 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
                                       int defaultClientId,
                                       Duration timeout,
                                       int defaultCompressionThreshold) {
+        this(host, port, defaultClientId, timeout, defaultCompressionThreshold, null);
+    }
+
+    public FastCacheAsyncSimpleClient(String host,
+                                      int port,
+                                      int defaultClientId,
+                                      Duration timeout,
+                                      int defaultCompressionThreshold,
+                                      TlsConfig tls) {
         NettyChannelBuilder nettyChannelBuilder = NettyChannelBuilder.forAddress(host, port)
                 .flowControlWindow(4 * 1024 * 1024)
                 .maxInboundMessageSize(64 * 1024 * 1024)
-                .executor(Executors.newWorkStealingPool()).withOption(ChannelOption.TCP_NODELAY, true).usePlaintext();
+                .executor(Executors.newWorkStealingPool()).withOption(ChannelOption.TCP_NODELAY, true);
+        if (tls != null) {
+            tls.applyTo(nettyChannelBuilder);
+        } else {
+            nettyChannelBuilder.usePlaintext();
+        }
         if (Epoll.isAvailable()){
             eventLoopGroup = new EpollEventLoopGroup();
             nettyChannelBuilder.eventLoopGroup(eventLoopGroup).channelType(EpollSocketChannel.class);

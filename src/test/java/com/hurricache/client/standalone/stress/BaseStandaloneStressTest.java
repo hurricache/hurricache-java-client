@@ -1,5 +1,6 @@
 package com.hurricache.client.standalone.stress;
 
+import com.hurricache.StressErrors;
 import com.hurricache.TestBase;
 import com.hurricache.client.intf.KeyHintData;
 import com.hurricache.client.intf.Payload;
@@ -189,7 +190,7 @@ public abstract class BaseStandaloneStressTest extends TestBase {
             long opStart = System.nanoTime();
             CompletableFuture<?> f;
             try {
-                f = action.apply(i);
+                f = StressErrors.tolerateStale(action.apply(i));
             } catch (Exception e) {
                 semaphore.release();
                 m.record(System.nanoTime() - opStart, e);
@@ -234,7 +235,7 @@ public abstract class BaseStandaloneStressTest extends TestBase {
                         long opStart = System.nanoTime();
                         CompletableFuture<?> f;
                         try {
-                            f = action.apply(threadId, i);
+                            f = StressErrors.tolerateStale(action.apply(threadId, i));
                         } catch (Exception e) {
                             semaphore.release();
                             m.record(System.nanoTime() - opStart, e);

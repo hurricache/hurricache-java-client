@@ -253,3 +253,37 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 ```
+## TLS
+
+`com.hurricache.client.TlsConfig` describes client TLS settings from PEM files with the same semantics as the server-side `tls` section:
+
+```java
+TlsConfig tls = TlsConfig.builder()
+        .caFile("/etc/hurricache/tls/ca.pem")          // verify server against this CA
+        .certFile("/etc/hurricache/tls/client-cert.pem") // client certificate for mTLS
+        .keyFile("/etc/hurricache/tls/client-key.pem")
+        .serverName("grpc.hurricache")                  // optional: expected certificate name (overrides authority/hostname verification)
+        .build();
+
+var client = new FastCacheAsyncSimpleClient("192.168.0.123", 50000, 0, Duration.ofSeconds(1), 1024, tls);
+var smart = new FastCacheAsyncSmartClient(List.of("192.168.0.123:51000"), 0, Duration.ofSeconds(1), tls);
+```
+
+Rules (mirroring the server):
+
+- `tls == null` — plaintext (`usePlaintext`), as before.
+- `caFile` set — the server chain is verified against this CA. Hostname verification follows gRPC-Netty rules: it runs against the channel authority (host) unless `serverName` is set, which overrides the verified name. For certificates whose CN does not match the host, pass `serverName`.
+- `caFile` not set — encryption only (trust-all), the server is not verified.
+- `certFile`+`keyFile` — client certificate for mTLS (mandatory when the server has `ca` configured); they must be set together.
+
+`FastCacheAsyncStandaloneClient` also has a `TlsConfig` constructor overload; the smart client applies TLS to the coordinator channel and to shard endpoint channels.
+
+For smoke tests against a TLS server, `TestBase` reads system properties:
+
+```bash
+mvn test -Dtest=HashMapOperationsTest \
+  -Dhurricache.tls.ca=/path/ca.pem \
+  -Dhurricache.tls.cert=/path/client-cert.pem \
+  -Dhurricache.tls.key=/path/client-key.pem \
+  -Dhurricache.tls.serverName=grpc.hurricache
+```
