@@ -1,6 +1,7 @@
 package com.hurricache.client.cluster.smart;
 
 import com.hurricache.TestBaseCluster;
+import com.hurricache.TlsTestConfig;
 import com.hurricache.client.FastCacheAsyncSimpleClient;
 import com.hurricache.client.intf.KeyHintData;
 import com.hurricache.client.intf.Mode;
@@ -35,7 +36,8 @@ public class SmartClientRoutingTest extends TestBaseCluster {
 
     private static FastCacheAsyncSimpleClient newNodeClient(String target) {
         String[] hostPort = target.split(":");
-        return new FastCacheAsyncSimpleClient(hostPort[0], Integer.parseInt(hostPort[1]), 0, Duration.ofSeconds(30));
+        return new FastCacheAsyncSimpleClient(hostPort[0], Integer.parseInt(hostPort[1]), 0, Duration.ofSeconds(30),
+                                              1024, TlsTestConfig.fromSystemProperties());
     }
 
     /**

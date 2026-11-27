@@ -269,7 +269,7 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
         } else {
             channelBuilder.usePlaintext();
         }
-        return new FastCacheAsyncSimpleClient(channelBuilder.build(),
+        return new FastCacheAsyncSimpleClient(channelBuilder.build(), target,
                                               defaultClientId,
                                               defaultTimeout,
                                               getDefaultCompressionThreshold(),

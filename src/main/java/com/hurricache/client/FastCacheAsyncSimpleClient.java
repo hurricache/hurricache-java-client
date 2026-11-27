@@ -164,12 +164,24 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
                                       Duration duration,
                                       int defaultCompressionThreshold,
                                       boolean ownedChannel) {
+        this(channel, channel.authority(), defaultClientId, duration, defaultCompressionThreshold, ownedChannel);
+    }
+
+    // Канал с явным target: authority() может быть перекрыта (overrideAuthority при TLS
+    // с serverName), но target должен идентифицировать ноду — equals/hashCode построены на нём,
+    // иначе разные ноды "сливаются" в HashSet и их каналы не shutdown'ятся.
+    public FastCacheAsyncSimpleClient(ManagedChannel channel,
+                                      String target,
+                                      int defaultClientId,
+                                      Duration duration,
+                                      int defaultCompressionThreshold,
+                                      boolean ownedChannel) {
         this.channel = channel;
         this.asyncStub = HurriCacheGrpcServiceGrpc.newStub(ClientInterceptors.intercept(channel, ClientSendTimeInterceptor.INSTANCE));
         this.defaultClientId = defaultClientId;
         this.defaultTimeout = duration;
         this.defaultCompressionThreshold = defaultCompressionThreshold;
-        this.target = channel.authority();
+        this.target = target;
         this.ownedChannel = ownedChannel;
         eventLoopGroup= null;
 
