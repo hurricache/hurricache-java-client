@@ -397,8 +397,12 @@ public class HashMapOperationsTest extends TestBase {
                       List.of(v("added")),
                       OWNER_CLIENT_ID).get();
 
-        // Intruder denied - use INTRUDER_CLIENT_ID explicitly
-        assertDenied(client.getMap(key, null, INTRUDER_CLIENT_ID));
+        // Intruder can read - use INTRUDER_CLIENT_ID explicitly
+        assertNotNull(client.getMap(key, null, INTRUDER_CLIENT_ID));
+        assertDenied(client.putAll(key, hint,
+                                   List.of(p("key2")),
+                                   List.of(v("added")),
+                                   INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

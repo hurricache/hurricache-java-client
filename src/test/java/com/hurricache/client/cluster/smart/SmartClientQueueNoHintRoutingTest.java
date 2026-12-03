@@ -305,7 +305,7 @@ public class SmartClientQueueNoHintRoutingTest extends TestBaseCluster {
         String key = "queue_no_hint_lock_expire_" + UUID.randomUUID();
 
         KeyHintData hint = client.createQueue(key, List.of(v("value"))).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         client.setMode(Mode.MASTER);
         LockStatus lock = client.lock(key, null, LockType.WRITE_LOCK, 100, Duration.ofSeconds(1)).get();

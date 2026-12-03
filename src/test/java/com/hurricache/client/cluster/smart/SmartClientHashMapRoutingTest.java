@@ -409,7 +409,7 @@ public class SmartClientHashMapRoutingTest extends TestBaseCluster {
         data.put(p("k3"), v("v3"));
 
         KeyHintData hint = client.createMap(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Integer size = client.setMode(Mode.MASTER).getSize(key, hint).get();
         assertEquals(3, size);
@@ -428,7 +428,7 @@ public class SmartClientHashMapRoutingTest extends TestBaseCluster {
 
         KeyHintData hint = client.createMap(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // On MASTER - should have 1 unique key with last value
         Map<Payload, Variant> stream = client.setMode(Mode.MASTER).getMap(key, hint).get();
@@ -455,7 +455,7 @@ public class SmartClientHashMapRoutingTest extends TestBaseCluster {
         data.put(p("key1"), v("value"));
 
         KeyHintData hint = client.createMap(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock on MASTER
         client.setMode(Mode.MASTER);
@@ -484,7 +484,7 @@ public class SmartClientHashMapRoutingTest extends TestBaseCluster {
         data.put(p("key1"), v("value"));
 
         KeyHintData hint = client.createMap(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock on MASTER
         client.setMode(Mode.MASTER);
@@ -519,7 +519,7 @@ public class SmartClientHashMapRoutingTest extends TestBaseCluster {
         data.put(p("key1"), v("value"));
 
         KeyHintData hint = client.createMap(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock on MASTER
         client.setMode(Mode.MASTER);

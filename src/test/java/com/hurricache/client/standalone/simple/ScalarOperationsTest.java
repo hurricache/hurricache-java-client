@@ -256,9 +256,10 @@ public class ScalarOperationsTest extends TestBase {
         val = client.get(key, OWNER_CLIENT_ID).get();
         assertEquals("updated", new String(val.bytesValue(), java.nio.charset.StandardCharsets.UTF_8));
 
-        // Intruder denied
-        assertDenied(client.get(key, INTRUDER_CLIENT_ID));
-
+        // Intruder can read
+        val = client.get(key, INTRUDER_CLIENT_ID).get();
+        assertEquals("updated", new String(val.bytesValue(), java.nio.charset.StandardCharsets.UTF_8));
+        assertDenied(client.replace(key,v("i_updated"), INTRUDER_CLIENT_ID));
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
 

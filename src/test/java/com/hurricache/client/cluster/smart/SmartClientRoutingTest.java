@@ -73,7 +73,7 @@ public class SmartClientRoutingTest extends TestBaseCluster {
 
         KeyHintData hint = client.create(key, v("value")).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         int succeeded = 0;
         int failedPrecondition = 0;
@@ -107,14 +107,14 @@ public class SmartClientRoutingTest extends TestBaseCluster {
     }
 
     // =========================================================================
-    // 2. CREATE ON WRONG NODE -> OK + relayed=true
+    // 2. CREATE ON WRONG NODE -> FAILED_PRECONDITION WITH ROUTE ADDRESS
     // =========================================================================
 
     @Test
-    @DisplayName("create on wrong node succeeds with relayed=true and is readable via smart client")
-    void testCreateOnWrongNodeIsRelayed() throws ExecutionException, InterruptedException {
+    @DisplayName("create on wrong node returns FAILED_PRECONDITION with route address; create on routed master succeeds")
+    void testCreateOnWrongNodeReturnsRoute() throws ExecutionException, InterruptedException {
         String probeKey = "routing_relay_probe_" + UUID.randomUUID();
-        String relayedKey = "routing_relayed_" + UUID.randomUUID();
+        String redirectedKey = "routing_redirected_" + UUID.randomUUID();
 
         // Probe: find a node that does not own the shard of this hint
         KeyHintData hint = client.create(probeKey, v("probe")).get();
@@ -124,27 +124,45 @@ public class SmartClientRoutingTest extends TestBaseCluster {
         String wrongNodeTarget = findWrongNodeTarget(probeKey, hint);
         assertNotNull(wrongNodeTarget, "Expected a node that rejects the probe key with FAILED_PRECONDITION");
 
-        // Create a new key with the same shard hint directly on the wrong node -> relayed
+        // Create a new key with the same shard hint directly on the wrong node -> honest redirect
         FastCacheAsyncSimpleClient wrongNodeClient = newNodeClient(wrongNodeTarget);
-        KeyHintData relayedHint;
+        String routeDescription = null;
         try {
-            relayedHint = wrongNodeClient.create(bytes(relayedKey), hint, v("relayed_value"), 0).get();
+            wrongNodeClient.create(bytes(redirectedKey), hint, v("redirected_value"), 0).get();
+            fail("Expected FAILED_PRECONDITION when creating on the wrong node");
+        } catch (ExecutionException e) {
+            StatusRuntimeException cause = (StatusRuntimeException) e.getCause();
+            assertEquals(Status.Code.FAILED_PRECONDITION, cause.getStatus().getCode());
+            routeDescription = cause.getStatus().getDescription();
+            assertNotNull(routeDescription);
+            assertTrue(routeDescription.contains(":"),
+                       "Expected route address in FAILED_PRECONDITION message but got: " + routeDescription);
         } finally {
             wrongNodeClient.shutdown();
         }
 
-        assertNotNull(relayedHint);
-        assertTrue(relayedHint.isWasRelayed(), "Expected relayed=true when creating on the wrong node");
+        // The first route address is the master: creating there succeeds
+        String masterTarget = routeDescription.split(",")[0].trim();
+        FastCacheAsyncSimpleClient masterNodeClient = newNodeClient(masterTarget);
+        KeyHintData createdHint;
+        try {
+            createdHint = masterNodeClient.create(bytes(redirectedKey), hint, v("redirected_value"), 0).get();
+        } finally {
+            masterNodeClient.shutdown();
+        }
+
+        assertNotNull(createdHint);
+        assertFalse(createdHint.isWasRelayed(), "relayed flag is gone with the honest redirect semantics");
         Thread.sleep(500);
 
-        // The relayed key is readable through the smart client on both roles
-        Variant masterValue = client.setMode(Mode.MASTER).get(relayedKey, relayedHint).get();
+        // The redirected key is readable through the smart client on both roles
+        Variant masterValue = client.setMode(Mode.MASTER).get(redirectedKey, createdHint).get();
         assertNotNull(masterValue);
-        assertEquals("relayed_value", new String(masterValue.bytesValue(), StandardCharsets.UTF_8));
+        assertEquals("redirected_value", new String(masterValue.bytesValue(), StandardCharsets.UTF_8));
 
-        Variant backupValue = client.setMode(Mode.BACKUP).get(relayedKey, relayedHint).get();
+        Variant backupValue = client.setMode(Mode.BACKUP).get(redirectedKey, createdHint).get();
         assertNotNull(backupValue);
-        assertEquals("relayed_value", new String(backupValue.bytesValue(), StandardCharsets.UTF_8));
+        assertEquals("redirected_value", new String(backupValue.bytesValue(), StandardCharsets.UTF_8));
     }
 
     // =========================================================================
@@ -159,7 +177,7 @@ public class SmartClientRoutingTest extends TestBaseCluster {
         KeyHintData hint = client.create(key, v("initial")).get();
         assertNotNull(hint);
         assertTrue(hint.hasWeekHash());
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // get with hint on MASTER and BACKUP
         Variant value = client.setMode(Mode.MASTER).get(key, hint).get();

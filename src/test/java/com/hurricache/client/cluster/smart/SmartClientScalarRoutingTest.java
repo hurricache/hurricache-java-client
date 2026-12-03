@@ -317,10 +317,14 @@ public class SmartClientScalarRoutingTest extends TestBaseCluster {
         val = client.setMode(Mode.BACKUP).get(key, hint, 100).get();
         assertEquals("updated", new String(val.bytesValue(), StandardCharsets.UTF_8));
 
-        // Intruder denied on BACKUP
+        // Intruder can read on BACKUP (WRITE_LOCK blocks only writes)
+        Variant intruderVal = client.setMode(Mode.BACKUP).get(key, hint, 1001).get();
+        assertEquals("updated", new String(intruderVal.bytesValue(), StandardCharsets.UTF_8));
+
+        // Intruder write denied on BACKUP
         try {
-            client.setMode(Mode.BACKUP).get(key, hint, 1001).get();
-            fail("Expected exception for intruder read with WRITE_LOCK");
+            client.setMode(Mode.BACKUP).replace(key, hint, v("intruder"), 1001).get();
+            fail("Expected exception for intruder write with WRITE_LOCK");
         } catch (ExecutionException e) {
             StatusRuntimeException cause = (StatusRuntimeException) e.getCause();
             assertEquals(Status.Code.PERMISSION_DENIED, cause.getStatus().getCode());
@@ -392,7 +396,7 @@ public class SmartClientScalarRoutingTest extends TestBaseCluster {
         String key = "lock_expire_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, v("value")).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock with short TTL on MASTER
         client.setMode(Mode.MASTER);
@@ -415,7 +419,7 @@ public class SmartClientScalarRoutingTest extends TestBaseCluster {
         String key = "scalar_size_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, v("test_value")).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Integer size = client.setMode(Mode.MASTER).getSize(key, hint).get();
         assertNotNull(size);

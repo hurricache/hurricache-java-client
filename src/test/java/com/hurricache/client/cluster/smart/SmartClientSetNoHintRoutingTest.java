@@ -301,7 +301,7 @@ public class SmartClientSetNoHintRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("item1"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Try to add duplicate on MASTER
         client.setMode(Mode.MASTER);

@@ -1,6 +1,7 @@
 package com.hurricache.client.cluster.smart;
 
 import com.hurricache.TestBaseCluster;
+import com.hurricache.client.intf.KeyHintData;
 import com.hurricache.client.intf.Mode;
 import com.hurricache.client.intf.OrderedPayload;
 import com.hurricache.client.intf.Variant;
@@ -36,8 +37,8 @@ public class SmartClientOrderedMapWeightRoutingTest extends TestBaseCluster {
         String key = "omap_weight_routing_" + UUID.randomUUID();
         Map<OrderedPayload, Variant> data = new HashMap<>();
         data.put(OrderedPayload.of("k1".getBytes(), 10L), Variant.ofBytes("v1".getBytes()));
-        client.createOrderedMap(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        KeyHintData hint = client.createOrderedMap(key, data).get();
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Boolean ok = client.incrementOrder(key, OrderedPayload.of(10L, "k1".getBytes()), 7).get();
         assertTrue(ok);
 

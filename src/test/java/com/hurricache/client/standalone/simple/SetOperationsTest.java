@@ -278,7 +278,9 @@ public class SetOperationsTest extends TestBase {
 
         client.addElementUnordered(key, null, List.of(v("added")), OWNER_CLIENT_ID).get();
 
-        assertDenied(client.getSet(key, null, INTRUDER_CLIENT_ID));
+        // Intruder can read in case of while the lock is held
+        assertNotNull(client.getSet(key, null, INTRUDER_CLIENT_ID));
+        assertDenied(client.remove(key, null, INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

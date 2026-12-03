@@ -376,7 +376,12 @@ public class OrderedMapOperationsTest extends TestBase {
                 List.of(v("added")),
                 OWNER_CLIENT_ID).get();
 
-        assertDenied(client.getOrderedMap(key, null, INTRUDER_CLIENT_ID));
+        val = client.getOrderedMap(key, null, INTRUDER_CLIENT_ID).get();
+        assertNotNull(val);
+        assertDenied(client.addElementOrderedMap(key, hint,
+                                                 List.of(OrderedPayload.of("key2".getBytes(), 2L)),
+                                                 List.of(v("added")),
+                                                 INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

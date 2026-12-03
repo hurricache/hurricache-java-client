@@ -603,6 +603,16 @@ public class FastCacheAsyncStandaloneClient implements HurriCacheClientInterface
         return delegate.getAndDeleteVectorElementsInRange(key, hint, start, end, reverse, clientId, timeout);
     }
 
+    @Override
+    public CompletableFuture<List<Variant>> getQueueElementsInRange(byte[] key, KeyHintData hint, long start, long end, boolean reverse, int clientId, Duration timeout) {
+        return delegate.getQueueElementsInRange(key, hint, start, end, reverse, clientId, timeout);
+    }
+
+    @Override
+    public CompletableFuture<List<Variant>> getAndDeleteQueueElementsInRange(byte[] key, KeyHintData hint, long start, long end, boolean reverse, int clientId, Duration timeout) {
+        return delegate.getAndDeleteQueueElementsInRange(key, hint, start, end, reverse, clientId, timeout);
+    }
+
     // =========================================================================
     // INSERTION OPERATIONS (CHUNKED)
     // =========================================================================

@@ -75,7 +75,9 @@ public class TtlLockSemanticsTest extends TestBase {
 
         // Intruder is denied while the lock is held
         assertDenied(client.replace(key, v("intruder"), INTRUDER_CLIENT_ID));
-        assertDenied(client.get(key, INTRUDER_CLIENT_ID));
+
+        // Intruder can read in case of while the lock is held
+        assertEquals("owner_write", str(client.get(key, INTRUDER_CLIENT_ID).get()));
 
         // Owner releases the lock
         LockStatus unlock = client.unlock(key, OWNER_CLIENT_ID).get();

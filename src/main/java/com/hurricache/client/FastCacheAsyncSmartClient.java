@@ -881,6 +881,16 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
     }
 
     @Override
+    public CompletableFuture<List<Variant>> getQueueElementsInRange(byte[] key, KeyHintData hint, long start, long end, boolean reverse, int clientId, Duration timeout) {
+        return execute(hint, c -> c.getQueueElementsInRange(key, hint, start, end, reverse, clientId, timeout));
+    }
+
+    @Override
+    public CompletableFuture<List<Variant>> getAndDeleteQueueElementsInRange(byte[] key, KeyHintData hint, long start, long end, boolean reverse, int clientId, Duration timeout) {
+        return executeWrite(hint, c -> c.getAndDeleteQueueElementsInRange(key, hint, start, end, reverse, clientId, timeout));
+    }
+
+    @Override
     public CompletableFuture<Integer> removeFromContainerByKeyAndValue(byte[] key,
                                                                        KeyHintData hint, List<Payload> keys,
                                                                        List<Variant> values,

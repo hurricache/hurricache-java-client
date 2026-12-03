@@ -37,7 +37,7 @@ public class SmartClientReplicationNegativeTest extends TestBaseCluster {
         // Control: create replicates to BACKUP
         KeyHintData hint = client.create(key, vi(42)).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Variant backupValue = client.setMode(Mode.BACKUP).get(key, hint).get();
         assertEquals(42, backupValue.longValue());
@@ -70,7 +70,7 @@ public class SmartClientReplicationNegativeTest extends TestBaseCluster {
         // Control: create replicates to BACKUP
         KeyHintData hint = client.create(key, Variant.ofLong(Long.MAX_VALUE)).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Variant backupValue = client.setMode(Mode.BACKUP).get(key, hint).get();
         assertEquals(Long.MAX_VALUE, backupValue.longValue());
@@ -108,7 +108,7 @@ public class SmartClientReplicationNegativeTest extends TestBaseCluster {
 
         KeyHintData hint = client.create(key, v("value")).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Owner takes WRITE_LOCK on MASTER - replicated to BACKUP
         client.setMode(Mode.MASTER);
@@ -125,10 +125,14 @@ public class SmartClientReplicationNegativeTest extends TestBaseCluster {
         Variant ownerValue = client.setMode(Mode.BACKUP).get(key, hint, ownerClientId).get();
         assertNotNull(ownerValue);
 
-        // On BACKUP the intruder is still denied
+        // On BACKUP the intruder can read (WRITE_LOCK blocks only writes)
+        Variant intruderValue = client.setMode(Mode.BACKUP).get(key, hint, intruderClientId).get();
+        assertNotNull(intruderValue);
+
+        // On BACKUP the intruder still cannot write
         try {
-            client.setMode(Mode.BACKUP).get(key, hint, intruderClientId).get();
-            fail("Expected exception for intruder read with WRITE_LOCK");
+            client.setMode(Mode.BACKUP).replace(key, hint, v("intruder"), intruderClientId).get();
+            fail("Expected exception for intruder write with WRITE_LOCK");
         } catch (ExecutionException e) {
             StatusRuntimeException cause = (StatusRuntimeException) e.getCause();
             assertEquals(Status.Code.PERMISSION_DENIED, cause.getStatus().getCode());

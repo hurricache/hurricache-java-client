@@ -373,8 +373,8 @@ public class VectorOperationsTest extends TestBase {
         assertNotNull(val);
 
         client.pushTail(key, null, List.of(v("added")), OWNER_CLIENT_ID).get();
-
-        assertDenied(client.getVector(key.getBytes(), INTRUDER_CLIENT_ID));
+        assertNotNull(client.getVector(key.getBytes(), INTRUDER_CLIENT_ID).get());
+        assertDenied(client.pushTail(key, null, List.of(v("added")), INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

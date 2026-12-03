@@ -231,7 +231,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("a"), v("b"), v("c"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // RemoveFromContainerByKey on MASTER
         client.setMode(Mode.MASTER);
@@ -251,7 +251,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("a"), v("b"), v("c"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Exist on MASTER
         Boolean exists = client.setMode(Mode.MASTER).containsKey(key, hint, "b".getBytes()).get();
@@ -269,7 +269,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("a"), v("b"), v("c"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Exist on MASTER
         Boolean exists = client.setMode(Mode.MASTER).containsKey(key, hint, "z".getBytes()).get();
@@ -291,7 +291,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("1"), v("2"), v("3"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Integer size = client.setMode(Mode.MASTER).getSize(key, hint).get();
         assertEquals(3, size);
@@ -311,7 +311,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("value"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock on MASTER
         client.setMode(Mode.MASTER);
@@ -339,7 +339,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("value"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock on MASTER
         client.setMode(Mode.MASTER);
@@ -371,7 +371,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("value"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock on MASTER
         client.setMode(Mode.MASTER);
@@ -395,7 +395,7 @@ public class SmartClientSetRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("value"));
 
         KeyHintData hint = client.createSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Lock with short TTL on MASTER
         client.setMode(Mode.MASTER);

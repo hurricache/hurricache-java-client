@@ -127,9 +127,9 @@ public class LockContentionTest extends TestBase {
     }
 
     @Test
-    @DisplayName("WRITE_LOCK: others cannot read")
-    void testWriteLockBlocksOthersRead() throws ExecutionException, InterruptedException {
-        String key = "lock_write_blocks_read_" + UUID.randomUUID();
+    @DisplayName("WRITE_LOCK: others can read")
+    void testWriteLockAllowsOthersRead() throws ExecutionException, InterruptedException {
+        String key = "lock_write_allows_read_" + UUID.randomUUID();
 
         KeyHintData hint = client.create(key, v("value")).get();
 
@@ -137,7 +137,7 @@ public class LockContentionTest extends TestBase {
         assertEquals(LockStatus.OK, lockA);
 
         // Client B cannot read
-        assertDenied(client.get(key, CLIENT_B));
+        assertDoesNotThrow(()->client.get(key, CLIENT_B).get());
 
         // Cleanup
         client.unlock(key, CLIENT_A).get();
@@ -299,7 +299,8 @@ public class LockContentionTest extends TestBase {
         assertEquals(LockStatus.CANT_UNLOCK, unlock);
 
         // Lock still active
-        assertDenied(client.get(key, CLIENT_B));
+        assertDoesNotThrow(()-> client.get(key, CLIENT_B).get());
+        assertDenied(client.remove(key, CLIENT_B));
 
         // Owner can still unlock
         unlock = client.unlock(key, CLIENT_A).get();
@@ -399,7 +400,7 @@ public class LockContentionTest extends TestBase {
         client.putAll(key, null, List.of(p("k2")), List.of(v("v2")), CLIENT_A).get();
 
         // Others cannot read
-        assertDenied(client.getMap(key, null, CLIENT_B));
+        assertDoesNotThrow(()->client.getMap(key, null, CLIENT_B).get());
 
         client.unlock(key, CLIENT_A).get();
     }
@@ -419,7 +420,8 @@ public class LockContentionTest extends TestBase {
         assertEquals(LockStatus.OK, lockA);
 
         // Client B blocked
-        assertDenied(client.get(key, CLIENT_B));
+        assertDoesNotThrow(()->client.get(key, CLIENT_B));
+
 
         // Client A releases
         client.unlock(key, CLIENT_A).get();

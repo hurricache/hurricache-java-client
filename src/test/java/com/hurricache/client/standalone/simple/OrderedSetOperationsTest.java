@@ -568,7 +568,9 @@ public class OrderedSetOperationsTest extends TestBase {
         //         OrderedVariant.ofBytes("added".getBytes(), 2L)
         // ), OWNER_CLIENT_ID).get();
 
-        assertDenied(client.getOrderedSet(key, null, INTRUDER_CLIENT_ID));
+        // Intruder can read in case of while the lock is held
+        assertNotNull(client.getOrderedSet(key, null, INTRUDER_CLIENT_ID));
+        assertDenied(client.remove(key, null, INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

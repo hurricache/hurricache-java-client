@@ -373,7 +373,9 @@ public class ListOperationsTest extends TestBase {
 
         client.pushTail(key, null, List.of(v("added")), OWNER_CLIENT_ID).get();
 
-        assertDenied(client.getList(key, INTRUDER_CLIENT_ID));
+        val = client.getList(key, INTRUDER_CLIENT_ID).get();
+        assertNotNull(val);
+        assertDenied(client.pushTail(key, null, List.of(v("added")), INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

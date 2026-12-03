@@ -92,7 +92,7 @@ public abstract class TestBaseCluster {
     }
 
     protected Duration getTestTtl() {
-        return Duration.ofMinutes(1);
+        return Duration.ofMinutes(10);
     }
 
     @AfterEach
@@ -214,6 +214,7 @@ public abstract class TestBaseCluster {
         while (System.currentTimeMillis() - start < timeoutMs) {
             try {
                 if (condition.getAsBoolean()) {
+                    System.out.println("Condition met within: " + (System.currentTimeMillis()  - start) + " ms");
                     return true;
                 }
             } catch (Exception e) {
@@ -225,19 +226,24 @@ public abstract class TestBaseCluster {
                 Thread.sleep(pollMs);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                return false;
+                Assertions.fail("Interrupted while waiting for condition");
             }
         }
 
-        // Финальная попытка перед падением по таймауту (если упадет здесь, вернет false)
+        // Финальная попытка перед падением по таймауту
         try {
-            return condition.getAsBoolean();
+            if (condition.getAsBoolean()) {
+                return true;
+            }
         } catch (Exception e) {
-            return false;
+            Assertions.fail("Condition was not met within " + timeout + ": " + e.getMessage());
         }
+        Assertions.fail("Condition was not met within " + timeout);
+        return false; // unreachable: fail() всегда бросает
     }
 
-    // Перегрузка с дефолтными значениями (2 секунды, шаг 20 мс)
+    // Перегрузка с дефолтными значениями (2 секунды, шаг 20 мс).
+    // По таймауту фейлит тест.
     public static boolean waitForCondition(ThrowingBooleanSupplier condition) {
         return waitForCondition(condition, Duration.ofSeconds(2), Duration.ofMillis(20));
     }

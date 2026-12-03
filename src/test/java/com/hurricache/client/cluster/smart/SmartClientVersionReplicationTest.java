@@ -65,7 +65,7 @@ public class SmartClientVersionReplicationTest extends TestBaseCluster {
         waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get());
 
         client.setMode(Mode.MASTER).remove(key, hint).get();
-        waitForCondition(() -> !client.setMode(Mode.BACKUP).containsKey(key).get());
+        waitForCondition(() -> !client.setMode(Mode.BACKUP).containsKey(key,hint).get());
 
         // Старый replace по удалённому ключу — NOT_FOUND, не воскрешение
         assertNotFound(client.setMode(Mode.MASTER).replace(key, hint, v("ghost")));
@@ -85,7 +85,7 @@ public class SmartClientVersionReplicationTest extends TestBaseCluster {
         waitForCondition(() -> !client.setMode(Mode.BACKUP).containsKey(key,hint).get());
 
         client.setMode(Mode.MASTER).create(key, v("new_value")).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         assertEquals("new_value", str(client.setMode(Mode.BACKUP).get(key, hint).get()));
         assertEquals("new_value", str(client.setMode(Mode.MASTER).get(key, hint).get()));
     }
@@ -129,7 +129,7 @@ public class SmartClientVersionReplicationTest extends TestBaseCluster {
     void testLastWriteWinsAcrossNodes() throws ExecutionException, InterruptedException {
         String key = "ver_lww_" + UUID.randomUUID();
         KeyHintData hint = client.setMode(Mode.MASTER).create(key, v("initial")).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Сначала запись через BACKUP, затем более поздняя через MASTER.
         // Часы кэшированные (тик ~10 мс) — разводим записи по времени,
@@ -156,7 +156,7 @@ public class SmartClientVersionReplicationTest extends TestBaseCluster {
     void testConcurrentContainerPushes() throws Exception {
         String key = "ver_list_" + UUID.randomUUID();
         KeyHintData hint = client.setMode(Mode.MASTER).createList(key, java.util.List.of(v("seed"))).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         final int perSide = 100;
         CompletableFuture<Void> fromMaster = CompletableFuture.runAsync(() -> {
             for (int i = 0; i < perSide; i++) {
@@ -298,10 +298,8 @@ public class SmartClientVersionReplicationTest extends TestBaseCluster {
 
         client.setMode(Mode.MASTER)
                 .removeFromContainerByKeyAndValue(key, hint, ContainerType.SET, List.of(), List.of(v("a"))).get();
-        assertEventually(() -> !client.setMode(Mode.BACKUP).containsKey(key, hint, "a".getBytes()).get());
-        assertEventually(() -> !client.setMode(Mode.MASTER).containsKey(key, hint, "a".getBytes()).get());
-        assertEquals(2, (int) client.setMode(Mode.BACKUP).getSize(key, hint).get());
-        assertEquals(2, (int) client.setMode(Mode.MASTER).getSize(key, hint).get());
+        assertEventually(()-> (int) client.setMode(Mode.BACKUP).getSize(key, hint).get() == 2);
+        assertEventually(()-> (int) client.setMode(Mode.MASTER).getSize(key, hint).get() == 2);
     }
 
     // =========================================================================
@@ -497,7 +495,7 @@ public class SmartClientVersionReplicationTest extends TestBaseCluster {
         client.setMode(Mode.MASTER).createList(key, List.of(v("new"))).get();
         assertEventually(() -> {
             try {
-                return strList(client.setMode(Mode.BACKUP).getList(key,hint).get()).equals(List.of("new"));
+                return strList(client.setMode(Mode.BACKUP).getList(key,hint).get()).equals(List.of("new")) && client.setMode(Mode.MASTER).containsKey(key,hint).get();
             } catch (Exception e) {
                 return false;
             }

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -275,7 +276,7 @@ public class QueueOperationsTest extends TestBase {
 
         client.pushTail(key, null, List.of(v("added")), OWNER_CLIENT_ID).get();
 
-        assertDenied(client.peekHead(key, INTRUDER_CLIENT_ID));
+        assertDoesNotThrow(()->client.peekHead(key, INTRUDER_CLIENT_ID).get());
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

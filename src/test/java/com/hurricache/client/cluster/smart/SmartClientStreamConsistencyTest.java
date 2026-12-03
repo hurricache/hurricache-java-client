@@ -97,7 +97,7 @@ public class SmartClientStreamConsistencyTest extends TestBaseCluster {
 
         KeyHintData hint = client.setMode(Mode.MASTER).createMap(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Map<Payload, Variant> masterStream = client.setMode(Mode.MASTER).getMap(key, hint).get();
         assertEquals(data, masterStream);
@@ -122,7 +122,7 @@ public class SmartClientStreamConsistencyTest extends TestBaseCluster {
 
         KeyHintData hint = client.setMode(Mode.MASTER).createOrderedSet(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Full range, ascending
         List<OrderedVariant> masterRange = client.setMode(Mode.MASTER)

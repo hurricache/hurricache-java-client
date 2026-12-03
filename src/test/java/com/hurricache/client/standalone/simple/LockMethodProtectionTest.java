@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -70,7 +71,7 @@ public class LockMethodProtectionTest extends TestBase {
     }
 
     @Test
-    @DisplayName("Scalar: WRITE_LOCK blocks intruder read and write")
+    @DisplayName("Scalar: WRITE_LOCK allows intruder read, blocks intruder write")
     void testScalarWriteLock() throws ExecutionException, InterruptedException {
         String key = "lock_scalar_write_" + UUID.randomUUID();
 
@@ -86,8 +87,9 @@ public class LockMethodProtectionTest extends TestBase {
         // Owner can write
         client.replace(key, v("updated"), OWNER_CLIENT_ID).get();
 
+        assertDoesNotThrow(()-> client.get(key, INTRUDER_CLIENT_ID).get());
         // Intruder blocked
-        assertDenied(client.get(key, INTRUDER_CLIENT_ID));
+        assertDenied(client.remove(key, INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
@@ -153,8 +155,9 @@ public class LockMethodProtectionTest extends TestBase {
         client.pushTail(key, null, List.of(v("item2")), OWNER_CLIENT_ID).get();
 
         // Intruder blocked
-        assertDenied(client.getList(key, INTRUDER_CLIENT_ID));
 
+        assertDoesNotThrow(()-> client.getList(key, INTRUDER_CLIENT_ID).get());
+        assertDenied(client.remove(key, INTRUDER_CLIENT_ID));
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
 
@@ -216,8 +219,8 @@ public class LockMethodProtectionTest extends TestBase {
         assertEquals(LockStatus.OK, lock);
 
         client.pushTail(key, null, List.of(v("item2")), OWNER_CLIENT_ID).get();
-
-        assertDenied(client.getVector(key, INTRUDER_CLIENT_ID));
+        assertDoesNotThrow(()-> client.getVector(key, INTRUDER_CLIENT_ID));
+        assertDenied(client.remove(key, INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
@@ -281,7 +284,9 @@ public class LockMethodProtectionTest extends TestBase {
 
         client.pushTail(key, null, List.of(v("item2")), OWNER_CLIENT_ID).get();
 
-        assertDenied(client.peekHead(key, INTRUDER_CLIENT_ID));
+
+        assertDoesNotThrow(()-> client.peekHead(key, INTRUDER_CLIENT_ID).get());
+        assertDenied(client.remove(key, INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
@@ -345,8 +350,9 @@ public class LockMethodProtectionTest extends TestBase {
 
         client.addElementUnordered(key, null, List.of(v("item2")), OWNER_CLIENT_ID).get();
 
-        assertDenied(client.getSet(key, null, INTRUDER_CLIENT_ID));
 
+        assertDoesNotThrow(()-> client.getSet(key, INTRUDER_CLIENT_ID).get());
+        assertDenied(client.remove(key, INTRUDER_CLIENT_ID));
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
 
@@ -414,7 +420,8 @@ public class LockMethodProtectionTest extends TestBase {
         //         OrderedVariant.ofBytes("item2".getBytes(), 2L)
         // ), OWNER_CLIENT_ID).get();
 
-        assertDenied(client.getOrderedSet(key, null, INTRUDER_CLIENT_ID));
+        assertDoesNotThrow(()-> client.getOrderedSet(key, INTRUDER_CLIENT_ID).get());
+        assertDenied(client.remove(key, INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
@@ -492,7 +499,8 @@ public class LockMethodProtectionTest extends TestBase {
                       OWNER_CLIENT_ID).get();
 
         // Intruder blocked
-        assertDenied(client.getMap(key, null, INTRUDER_CLIENT_ID));
+        assertDoesNotThrow(()->client.getMap(key, null, INTRUDER_CLIENT_ID).get());
+        assertDenied(client.remove(key));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }
@@ -567,7 +575,9 @@ public class LockMethodProtectionTest extends TestBase {
                 OWNER_CLIENT_ID).get();
 
         // Intruder blocked
-        assertDenied(client.getOrderedMap(key, null, INTRUDER_CLIENT_ID));
+
+        assertDoesNotThrow(()-> client.getOrderedMap(key, INTRUDER_CLIENT_ID).get());
+        assertDenied(client.remove(key, INTRUDER_CLIENT_ID));
 
         client.unlock(key, OWNER_CLIENT_ID).get();
     }

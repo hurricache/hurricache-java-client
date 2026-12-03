@@ -692,7 +692,7 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
         CompletableFuture<List<Variant>> rawFuture = new CompletableFuture<>();
 
         switch (containerType) {
-            case LIST, VECTOR, SET -> getStub(timeout).getElementsInRange(request.setType(containerType).build(),
+            case LIST, VECTOR, SET, QUEUE -> getStub(timeout).getElementsInRange(request.setType(containerType).build(),
                                                                           new StreamBatchUnorderedObserver(rawFuture));
             default -> throw new IllegalArgumentException("Unsupported container type for stream operation: "
                                                           + containerType);
@@ -821,6 +821,46 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
                 .setReverse(reverse);
         if (start > 0) builder.setPos(start);
         if (end > 0) builder.setEnd(end);
+
+        CompletableFuture<List<Variant>> rawFuture = new CompletableFuture<>();
+        getStub(timeout).getAndDeleteElementsInRange(builder.build(), new StreamBatchUnorderedObserver(rawFuture));
+        return rawFuture;
+    }
+
+    @Override
+    public CompletableFuture<List<Variant>> getQueueElementsInRange(byte[] key,
+                                                                    KeyHintData hint,
+                                                                    long start,
+                                                                    long end,
+                                                                    boolean reverse,
+                                                                    int clientId,
+                                                                    Duration timeout) {
+        KeyPositionRequest.Builder builder = KeyPositionRequest.newBuilder()
+                .setKey(KeyValueUtils.createUnorderedKey(key, hint, clientId, getDefaultCompressionThreshold()))
+                .setType(ContainerType.QUEUE)
+                .setReverse(reverse);
+        if (start > 0) builder.setPos(start);
+        if (end >= 0) builder.setEnd(end); // end < 0 -> не шлём: сервер читает до хвоста
+
+        CompletableFuture<List<Variant>> rawFuture = new CompletableFuture<>();
+        getStub(timeout).getElementsInRange(builder.build(), new StreamBatchUnorderedObserver(rawFuture));
+        return rawFuture;
+    }
+
+    @Override
+    public CompletableFuture<List<Variant>> getAndDeleteQueueElementsInRange(byte[] key,
+                                                                             KeyHintData hint,
+                                                                             long start,
+                                                                             long end,
+                                                                             boolean reverse,
+                                                                             int clientId,
+                                                                             Duration timeout) {
+        KeyPositionRequest.Builder builder = KeyPositionRequest.newBuilder()
+                .setKey(KeyValueUtils.createUnorderedKey(key, hint, clientId, getDefaultCompressionThreshold()))
+                .setType(ContainerType.QUEUE)
+                .setReverse(reverse);
+        if (start > 0) builder.setPos(start);
+        if (end >= 0) builder.setEnd(end); // end < 0 -> не шлём: сервер удаляет до хвоста
 
         CompletableFuture<List<Variant>> rawFuture = new CompletableFuture<>();
         getStub(timeout).getAndDeleteElementsInRange(builder.build(), new StreamBatchUnorderedObserver(rawFuture));

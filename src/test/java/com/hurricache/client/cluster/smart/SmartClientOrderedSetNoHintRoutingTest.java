@@ -221,7 +221,7 @@ public class SmartClientOrderedSetNoHintRoutingTest extends TestBaseCluster {
                 OrderedVariant.ofBytes("c".getBytes(), 3L)
         );
         KeyHintData hint = client.createOrderedSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         List<OrderedVariant> stream = client.setMode(Mode.BACKUP).getOrderedSet(key).get();
         assertEquals(3, stream.size());
     }
@@ -236,7 +236,7 @@ public class SmartClientOrderedSetNoHintRoutingTest extends TestBaseCluster {
                 OrderedVariant.ofBytes("third".getBytes(), 3L)
         );
         KeyHintData hint = client.createOrderedSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Variant element = client.setMode(Mode.MASTER).getAt(key, null, 1).get();
         assertNotNull(element);
         assertEquals("first", new String(element.bytesValue(), StandardCharsets.UTF_8));
@@ -252,7 +252,7 @@ public class SmartClientOrderedSetNoHintRoutingTest extends TestBaseCluster {
                 OrderedVariant.ofBytes("third".getBytes(), 3L)
         );
         KeyHintData hint = client.createOrderedSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Variant element = client.setMode(Mode.BACKUP).getAt(key, null, 2).get();
         assertNotNull(element);
         assertEquals("second", new String(element.bytesValue(), StandardCharsets.UTF_8));
@@ -268,7 +268,7 @@ public class SmartClientOrderedSetNoHintRoutingTest extends TestBaseCluster {
                 OrderedVariant.ofBytes("3".getBytes(), 3L)
         );
         KeyHintData hint = client.createOrderedSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         client.setMode(Mode.MASTER);
         Variant deleted = client.popAt(key, null, 1).get();
         assertNotNull(deleted);
@@ -288,7 +288,7 @@ public class SmartClientOrderedSetNoHintRoutingTest extends TestBaseCluster {
                 OrderedVariant.ofBytes("3".getBytes(), 3L)
         );
         KeyHintData hint = client.createOrderedSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         client.setMode(Mode.MASTER);
         Integer deleted = client.removeAt(key, null, 1).get();
         assertEquals(1, deleted);
@@ -309,7 +309,7 @@ public class SmartClientOrderedSetNoHintRoutingTest extends TestBaseCluster {
                 OrderedVariant.ofBytes("5".getBytes(), 5L)
         );
         KeyHintData hint = client.createOrderedSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         List<OrderedVariant> range = client.setMode(Mode.MASTER).getElementInRangeOrderedSet(key, null, 2L, 4L, false).get();
         assertEquals(3, range.size());
         assertEquals("2", new String(range.get(0).bytesValue(), StandardCharsets.UTF_8));
@@ -325,7 +325,7 @@ public class SmartClientOrderedSetNoHintRoutingTest extends TestBaseCluster {
                 OrderedVariant.ofBytes("3".getBytes(), 3L)
         );
         KeyHintData hint = client.createOrderedSet(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         List<OrderedVariant> range = client.setMode(Mode.BACKUP).getElementInRangeOrderedSet(key, null, 1L, 3L, true).get();
         assertEquals(3, range.size());
         assertEquals("3", new String(range.get(0).bytesValue(), StandardCharsets.UTF_8));

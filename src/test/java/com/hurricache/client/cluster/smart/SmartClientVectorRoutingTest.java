@@ -302,7 +302,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("first"), v("last"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Add to position on MASTER
         client.setMode(Mode.MASTER);
@@ -329,7 +329,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(vi(100));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         // Add to position before on MASTER
         client.setMode(Mode.MASTER);
@@ -356,7 +356,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("1"), v("2"), v("3"), v("4"), v("5"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         List<Variant> range = client.setMode(Mode.MASTER).getRange(key, hint, ContainerType.VECTOR, 1, 3).get();
         assertEquals(3, range.size());
@@ -379,7 +379,7 @@ public class SmartClientVectorRoutingTest extends TestBaseCluster {
         List<Variant> data = List.of(v("1"), v("2"), v("3"));
 
         KeyHintData hint = client.createVector(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
 
         Integer size = client.setMode(Mode.MASTER).getSize(key, hint).get();
         assertEquals(3, size);

@@ -24,7 +24,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         String key = "omap_no_hint_empty_" + UUID.randomUUID();
         KeyHintData hint = client.createOrderedMap(key, new HashMap<>()).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Integer size = client.setMode(Mode.MASTER).getSize(key).get();
         assertEquals(0, size);
     }
@@ -35,7 +35,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         String key = "omap_no_hint_empty_b_" + UUID.randomUUID();
         KeyHintData hint = client.createOrderedMap(key, new HashMap<>()).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Integer size = client.setMode(Mode.BACKUP).getSize(key).get();
         assertEquals(0, size);
     }
@@ -50,7 +50,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         data.put(OrderedPayload.of("key3".getBytes(), 3L), v("value3"));
         KeyHintData hint = client.createOrderedMap(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Map<OrderedPayload, Variant> stream = client.setMode(Mode.MASTER).getOrderedMap(key).get();
         assertEquals(3, stream.size());
     }
@@ -65,7 +65,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         data.put(OrderedPayload.of("key3".getBytes(), 3L), v("value3"));
         KeyHintData hint = client.createOrderedMap(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Map<OrderedPayload, Variant> stream = client.setMode(Mode.BACKUP).getOrderedMap(key).get();
         assertEquals(3, stream.size());
     }
@@ -80,7 +80,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         data.put(OrderedPayload.of("k3".getBytes(), 3L), vi(30));
         KeyHintData hint = client.createOrderedMap(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Map<OrderedPayload, Variant> stream = client.setMode(Mode.MASTER).getOrderedMap(key).get();
         assertEquals(3, stream.size());
     }
@@ -95,7 +95,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         data.put(OrderedPayload.of("k3".getBytes(), 3L), vi(30));
         KeyHintData hint = client.createOrderedMap(key, data).get();
         assertNotNull(hint);
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Map<OrderedPayload, Variant> stream = client.setMode(Mode.BACKUP).getOrderedMap(key).get();
         assertEquals(3, stream.size());
     }
@@ -108,7 +108,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         data.put(OrderedPayload.of("key1".getBytes(), 1L), v("value1"));
         data.put(OrderedPayload.of("key2".getBytes(), 2L), vi(100));
         KeyHintData hint = client.createOrderedMap(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Variant value = client.setMode(Mode.MASTER).getInContainer(key, null, "key1".getBytes()).get();
         assertNotNull(value);
         assertEquals("value1", new String(value.bytesValue(), StandardCharsets.UTF_8));
@@ -122,7 +122,7 @@ public class SmartClientOrderedMapNoHintRoutingTest extends TestBaseCluster {
         data.put(OrderedPayload.of("key1".getBytes(), 1L), v("value1"));
         data.put(OrderedPayload.of("key2".getBytes(), 2L), vi(100));
         KeyHintData hint = client.createOrderedMap(key, data).get();
-        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key).get() && client.setMode(Mode.MASTER).containsKey(key).get());
+        waitForCondition(() -> client.setMode(Mode.BACKUP).containsKey(key,hint).get() && client.setMode(Mode.MASTER).containsKey(key,hint).get());
         Variant value = client.setMode(Mode.BACKUP).getInContainer(key, null, "key2".getBytes()).get();
         assertNotNull(value);
         assertEquals(100, value.longValue());
