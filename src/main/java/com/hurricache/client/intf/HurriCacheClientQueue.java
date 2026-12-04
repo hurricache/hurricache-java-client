@@ -182,11 +182,13 @@ public interface HurriCacheClientQueue extends HurriCacheClientInterfaceCommon,H
      * Returns fewer elements when the queue holds less than {@code count}.
      */
     default CompletableFuture<List<Variant>> popQueueHead(String key, long count) {
-        return getAndDeleteQueueElementsInRange(serializeKey(key), null, 0, count - 1, false,
-                                                getDefaultClientId(), getDefaultTimeout());
+        return popQueueHead(key, null, count);
     }
 
     default CompletableFuture<List<Variant>> popQueueHead(String key, KeyHintData hint, long count) {
+        if (count < 1) {
+            throw new IllegalArgumentException("count must be positive");
+        }
         return getAndDeleteQueueElementsInRange(serializeKey(key), hint, 0, count - 1, false,
                                                 getDefaultClientId(), getDefaultTimeout());
     }
