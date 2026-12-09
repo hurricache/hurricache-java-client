@@ -11,6 +11,28 @@ HurriCache provides:
 - **Locking**: distributed locks with configurable duration and lock types
 - **Replication**: automatic data replication across cluster nodes
 
+## Installation (JitPack)
+
+The client is available via [JitPack](https://jitpack.io/#hurricache/hurricache-java-client):
+
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
+```
+
+```xml
+<dependency>
+    <groupId>com.github.hurricache</groupId>
+    <artifactId>hurricache-client</artifactId>
+    <version>main-SNAPSHOT</version> <!-- or a git tag -->
+</dependency>
+```
+
+For the Spring Boot starter and the Quarkus extension see the
+[HurriCache Java SDK](https://github.com/hurricache/hurricache-java-sdk) repository.
+
 ## Operating Modes
 
 ### Standalone Mode
