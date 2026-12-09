@@ -1,5 +1,7 @@
 # HurriCache Java Client
 
+[![](https://jitpack.io/v/hurricache/hurricache-java-client.svg)](https://jitpack.io/#hurricache/hurricache-java-client)
+
 HurriCache is a high-performance distributed caching system with a Java client that supports two operating modes: **Standalone** (single-node) and **Smart** (multi-node cluster with replication).
 
 ## Overview
@@ -25,8 +27,8 @@ The client is available via [JitPack](https://jitpack.io/#hurricache/hurricache-
 ```xml
 <dependency>
     <groupId>com.github.hurricache</groupId>
-    <artifactId>hurricache-client</artifactId>
-    <version>main-SNAPSHOT</version> <!-- or a git tag -->
+    <artifactId>hurricache-java-client</artifactId>
+    <version>hurricache-java-client-26.48</version> <!-- or main-SNAPSHOT for the main branch head -->
 </dependency>
 ```
 
