@@ -1,5 +1,6 @@
 package com.hurricache.client;
 
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.protobuf.UnsafeByteOperations;
 import com.hurricache.client.intf.HurriCacheClientInterface;
 import com.hurricache.utils.ClientSendTimeInterceptor;
@@ -66,6 +67,7 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
 import static com.hurricache.client.KeyValueUtils.buildAtomicCreateRequest;
@@ -110,8 +112,15 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
             nettyChannelBuilder.usePlaintext();
         }
         if (Epoll.isAvailable()){
-            eventLoopGroup = new EpollEventLoopGroup();
-            nettyChannelBuilder.eventLoopGroup(eventLoopGroup).channelType(EpollSocketChannel.class);
+            eventLoopGroup = new EpollEventLoopGroup(0, new ThreadFactory() {
+                @Override
+                public Thread newThread(Runnable r) {
+                    Thread thread = new Thread(r);
+                    thread.setDaemon(true);
+                    return thread;
+                }
+            });
+   nettyChannelBuilder.eventLoopGroup(eventLoopGroup).channelType(EpollSocketChannel.class);
         } else {
             eventLoopGroup= null;
         }
