@@ -103,7 +103,7 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
         NettyChannelBuilder nettyChannelBuilder = NettyChannelBuilder.forAddress(host, port)
                 .flowControlWindow(4 * 1024 * 1024)
                 .maxInboundMessageSize(64 * 1024 * 1024)
-                .executor(Executors.newWorkStealingPool()).withOption(ChannelOption.TCP_NODELAY, true);
+                .executor(customExecutor).withOption(ChannelOption.TCP_NODELAY, true);
         if (tls != null) {
             tls.applyTo(nettyChannelBuilder);
         } else {

@@ -22,6 +22,50 @@ public class AtomicOperationsTest extends TestBase {
     private static final int OWNER_CLIENT_ID = 100;
     private static final int INTRUDER_CLIENT_ID = 200;
 
+    @Test
+    void test22() throws ExecutionException, InterruptedException {
+        final byte[] KEY_A = bytes("recipe:r22:state:svc-a");
+        final byte[] KEY_B = bytes("recipe:r22:state:svc-b");
+        final int SVC_A = 100;
+        final int SVC_B = 200;
+        try {
+            client.remove(KEY_A).get();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        try {
+            client.remove(KEY_B).get();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        client.create(KEY_A, Variant.ofLong(0));
+        client.create(KEY_B, Variant.ofLong(0));
+        assertEquals(LockStatus.OK, client.lock(KEY_A, LockType.WRITE_LOCK, SVC_A, Duration.ofSeconds(10)).get());
+        assertEquals(LockStatus.OK, client.lock(KEY_B, LockType.WRITE_LOCK, SVC_B, Duration.ofSeconds(10)).get());
+
+        client.add(KEY_A, 10, SVC_A).get();
+        client.add(KEY_B, 20, SVC_B).get();
+
+        try {
+            client.add(KEY_A, 999, SVC_B).get();
+            throw new AssertionError("cross-service write must be denied");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        try {
+            client.add(KEY_B, 999, SVC_A).get();
+            throw new AssertionError("cross-service write must be denied");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        Variant variant_a = client.get(KEY_A, SVC_A).get();
+        Variant variant_b = client.get(KEY_B, SVC_B).get();
+        assertEquals(10, variant_a.longValue());
+        assertEquals(20, variant_b.longValue());
+
+        client.unlock(KEY_A, SVC_A).get();
+        client.unlock(KEY_B, SVC_B).get();
+    }
     // =========================================================================
     // 1. ATOMIC EXCHANGE
     // =========================================================================
@@ -305,8 +349,6 @@ public class AtomicOperationsTest extends TestBase {
         Variant current = client.get(key).get();
         assertEquals(15, current.longValue()); // 8 | 7 = 15
     }
-
-
 
     // =========================================================================
     // 6. ATOMIC BITWISE XOR
@@ -611,7 +653,6 @@ public class AtomicOperationsTest extends TestBase {
         Variant current = client.get(key).get();
         assertTrue(current.isBytes());
     }
-
 
     @Test
     @DisplayName("atomicXor on bytes - INVALID_ARGUMENT (bitwise on bytes)")
