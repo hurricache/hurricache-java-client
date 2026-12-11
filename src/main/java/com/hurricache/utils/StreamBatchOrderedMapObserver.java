@@ -7,6 +7,7 @@ import com.hurricache.grpc.BoolResponse;
 import com.hurricache.grpc.OrderedKey;
 import com.hurricache.grpc.Value;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,7 @@ public class StreamBatchOrderedMapObserver extends CompletableFutureObserver<Bat
 
         public BooleanObserver(CompletableFuture<List<Boolean>> future) {
             super(future, res -> List.of(res.getValue()));
+            value = new ArrayList<>();
         }
 
         @Override

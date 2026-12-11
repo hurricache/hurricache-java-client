@@ -36,6 +36,7 @@ public class StreamBatchOrderedObserver extends CompletableFutureObserver<BatchV
 
         public BooleanObserver(CompletableFuture<List<Boolean>> future) {
             super(future, res -> List.of(res.getValue()));
+            value = new ArrayList<>();
         }
 
         @Override

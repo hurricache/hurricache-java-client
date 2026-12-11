@@ -6,6 +6,7 @@ import com.hurricache.grpc.BoolResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,7 @@ public class StreamBatchMapObserver extends CompletableFutureObserver<BatchValue
 
         public BooleanObserver(CompletableFuture<List<Boolean>> future) {
             super(future, res -> List.of(res.getValue()));
+            value = new ArrayList<>();
         }
 
         @Override

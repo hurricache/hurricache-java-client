@@ -74,10 +74,14 @@ public final class Variant {
     }
 
     /**
-     * Returns the value as a Number (Long for INT, Double for DOUBLE).
+     * Returns the value as a Number (Long for INT, Double for DOUBLE, null otherwise).
      */
     public Number numberValue() {
-        return (type == Type.DOUBLE) ? doubleValue : longValue;
+        return switch (type) {
+            case INT -> longValue;
+            case DOUBLE -> doubleValue;
+            default -> null;
+        };
     }
 
     public byte[] requireBytes() {
