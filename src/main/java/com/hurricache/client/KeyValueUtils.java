@@ -22,9 +22,15 @@ import java.time.Duration;
 
 public class KeyValueUtils {
 
-    public static  Variant toVariant(ValueResponse resp) {
-        if (!resp.hasValueUnordered()) return Variant.none();
-        Value val = resp.getValueUnordered();
+    public static Variant toVariant(ValueResponse resp) {
+        return resp.hasValueUnordered() ? toVariant(resp.getValueUnordered()) : Variant.none();
+    }
+
+    public static Variant toVariant(UpdateValueResponse resp) {
+        return toVariant(resp.getValue());
+    }
+
+    public static Variant toVariant(Value val) {
         ValueType vt = val.hasValueType() ? val.getValueType() : ValueType.AUTO;
         BinaryPayload bp = val.getValue();
         switch (vt) {
@@ -36,35 +42,17 @@ public class KeyValueUtils {
                 if (bp.hasPayload()) {
                     if (val.hasCompressionInfo())
                         return Variant.ofBytes(CompressionUtils.decompressIfNeeded(val));
-                    else
-                    {
-                        return Variant.ofBytes(bp.getPayload().toByteArray());
-                    }
+                    return Variant.ofBytes(bp.getPayload().toByteArray());
                 }
                 return Variant.none();
         }
     }
 
-    public static  Variant toVariant(UpdateValueResponse resp) {
-        Value val = resp.getValue();
-        ValueType vt = val.hasValueType() ? val.getValueType() : ValueType.AUTO;
-        BinaryPayload bp = val.getValue();
-        switch (vt) {
-            case INT: return Variant.ofLong(bp.getIntPayload());
-            case DOUBLE: return Variant.ofDouble(bp.getDoublePayload());
-            case BYTES: case AUTO: default:
-                if (bp.hasIntPayload()) return Variant.ofLong(bp.getIntPayload());
-                if (bp.hasDoublePayload()) return Variant.ofDouble(bp.getDoublePayload());
-                if (bp.hasPayload()) {
-                    if (val.hasCompressionInfo())
-                        return Variant.ofBytes(CompressionUtils.decompressIfNeeded(val));
-                    else
-                    {
-                        return Variant.ofBytes(bp.getPayload().toByteArray());
-                    }
-                }
-                return Variant.none();
-        }
+    public static OrderedVariant toOrderedVariant(OrderedValue value) {
+        Value.Builder builder = Value.newBuilder().setValue(value.getValue());
+        if (value.hasValueType()) builder.setValueType(value.getValueType());
+        if (value.hasCompressionInfo()) builder.setCompressionInfo(value.getCompressionInfo());
+        return new OrderedVariant(toVariant(builder.build()), value.hasOrder() ? value.getOrder() : null);
     }
 
     public static  Key buildKey(byte[] key, KeyHintData hint, int clientId, int compressionThreshold ) {

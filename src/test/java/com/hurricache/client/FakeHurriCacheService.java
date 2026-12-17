@@ -23,6 +23,8 @@ import com.hurricache.grpc.KeyPositionRequest;
 import com.hurricache.grpc.LockRequest;
 import com.hurricache.grpc.LockResponse;
 import com.hurricache.grpc.LockStatus;
+import com.hurricache.grpc.MoveRequest;
+import com.hurricache.grpc.MoveResponse;
 import com.hurricache.grpc.OrderedKey;
 import com.hurricache.grpc.OrderedValue;
 import com.hurricache.grpc.RemoveFromContainerRequest;
@@ -123,6 +125,14 @@ class FakeHurriCacheService extends HurriCacheGrpcServiceGrpc.HurriCacheGrpcServ
     public void remove(GetRequest request, StreamObserver<BoolResponse> obs) {
         requests.put("remove", request);
         respond(obs, BoolResponse.newBuilder().setValue(true).build());
+    }
+
+    @Override
+    public void moveData(MoveRequest request, StreamObserver<MoveResponse> obs) {
+        requests.put("moveData", request);
+        respond(obs, MoveResponse.newBuilder().setResult(com.hurricache.grpc.MoveResult.MOVE_OK)
+                .setValue(intResp(42))
+                .setDestinationKeyHint(KeyHint.newBuilder().setWeakHash(11).setStrongHash(22)).build());
     }
 
     @Override

@@ -5,6 +5,8 @@ import com.google.protobuf.UnsafeByteOperations;
 import com.hurricache.client.intf.HurriCacheClientInterface;
 import com.hurricache.utils.ClientSendTimeInterceptor;
 import com.hurricache.client.intf.KeyHintData;
+import com.hurricache.client.intf.MoveEndpoint;
+import com.hurricache.client.intf.MoveResult;
 import com.hurricache.client.intf.OrderedPayload;
 import com.hurricache.client.intf.OrderedVariant;
 import com.hurricache.client.intf.Payload;
@@ -30,6 +32,8 @@ import com.hurricache.grpc.LockRequest;
 import com.hurricache.grpc.LockResponse;
 import com.hurricache.grpc.LockStatus;
 import com.hurricache.grpc.LockType;
+import com.hurricache.grpc.MoveRequest;
+import com.hurricache.grpc.MoveResponse;
 import com.hurricache.grpc.OrderedKey;
 import com.hurricache.grpc.OrderedValue;
 import com.hurricache.grpc.RemoveFromContainerRequest;
@@ -323,6 +327,74 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
                 return toVariant(resp);
             }
             return Variant.none();
+        }));
+        return future;
+    }
+
+    private void applyMoveSelector(MoveRequest.Builder builder, MoveEndpoint endpoint, boolean source, int clientId) {
+        Object selector = endpoint.getSelector();
+        if (selector == null) return;
+        if (selector instanceof Byte || selector instanceof Short || selector instanceof Integer || selector instanceof Long) {
+            long index = ((Number) selector).longValue();
+            if (index < 0 && index != -1L) {
+                throw new IllegalArgumentException("MOVE index must be non-negative or -1 for UINT64_MAX");
+            }
+            if (source) builder.setSrcIndex(index);
+            else builder.setDstIndex(index);
+            return;
+        }
+        if (selector instanceof OrderedPayload ordered) {
+            long order = ordered.getOrder() == null ? 0 : ordered.getOrder();
+            OrderedKey key = KeyValueUtils.createOrderedKey(ordered.getValue(), order, clientId,
+                                                             getDefaultCompressionThreshold()).build();
+            if (source) builder.setSrcContainerOrderedKey(key);
+            else builder.setDstContainerOrderedKey(key);
+            return;
+        }
+        byte[] raw = switch (selector) {
+            case Payload payload -> payload.getValue();
+            case byte[] bytes -> bytes;
+            case String string -> string.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            default -> throw new IllegalArgumentException("Unsupported MOVE selector: " + selector.getClass());
+        };
+        Key key = KeyValueUtils.createUnorderedKey(raw, clientId, getDefaultCompressionThreshold()).build();
+        if (source) builder.setSrcContainerKey(key);
+        else builder.setDstContainerKey(key);
+    }
+
+    @Override
+    public CompletableFuture<MoveResult> move(MoveEndpoint source, MoveEndpoint destination,
+                                              boolean allowCrossPartition, boolean returnValue,
+                                              int clientId, Duration timeout) {
+        MoveRequest.Builder request = MoveRequest.newBuilder()
+                .setSrcKey(KeyValueUtils.createUnorderedKey(source.getKey(), source.getHint(), clientId,
+                                                            getDefaultCompressionThreshold()))
+                .setDstKey(KeyValueUtils.createUnorderedKey(destination.getKey(), destination.getHint(), clientId,
+                                                            getDefaultCompressionThreshold()))
+                .setAllowCrossPartition(allowCrossPartition)
+                .setReturnValue(returnValue);
+        applyMoveSelector(request, source, true, clientId);
+        applyMoveSelector(request, destination, false, clientId);
+
+        CompletableFuture<MoveResult> future = new CompletableFuture<>();
+        getStub(timeout).moveData(request.build(), new CompletableFutureObserver<>(future, (MoveResponse response) -> {
+            Variant value = null;
+            OrderedVariant orderedValue = null;
+            if (response.hasValue()) {
+                if (response.getValue().hasValueUnordered()) {
+                    value = KeyValueUtils.toVariant(response.getValue());
+                } else if (response.getValue().hasValueOrdered()) {
+                    orderedValue = KeyValueUtils.toOrderedVariant(response.getValue().getValueOrdered());
+                }
+            }
+            KeyHintData destinationHint = null;
+            if (response.hasDestinationKeyHint()) {
+                com.hurricache.grpc.KeyHint hint = response.getDestinationKeyHint();
+                destinationHint = KeyHintData.of(hint.hasStrongHash() ? hint.getStrongHash() : null,
+                                                 hint.hasWeakHash() ? hint.getWeakHash() : null);
+            }
+            return new MoveResult(response.getResult(), value, orderedValue,
+                                  response.hasMessage() ? response.getMessage() : null, destinationHint);
         }));
         return future;
     }

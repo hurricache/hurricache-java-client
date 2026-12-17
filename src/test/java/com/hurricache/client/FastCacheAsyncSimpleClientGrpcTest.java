@@ -2,6 +2,8 @@ package com.hurricache.client;
 
 import com.google.protobuf.ByteString;
 import com.hurricache.client.intf.KeyHintData;
+import com.hurricache.client.intf.MoveEndpoint;
+import com.hurricache.client.intf.MoveResult;
 import com.hurricache.client.intf.OrderedPayload;
 import com.hurricache.client.intf.OrderedVariant;
 import com.hurricache.client.intf.Payload;
@@ -29,6 +31,7 @@ import com.hurricache.grpc.LockRequest;
 import com.hurricache.grpc.LockResponse;
 import com.hurricache.grpc.LockStatus;
 import com.hurricache.grpc.LockType;
+import com.hurricache.grpc.MoveRequest;
 import com.hurricache.grpc.OrderedKey;
 import com.hurricache.grpc.OrderedValue;
 import com.hurricache.grpc.RemoveFromContainerRequest;
@@ -154,6 +157,20 @@ class FastCacheAsyncSimpleClientGrpcTest {
     void removeHitsRemove() {
         assertTrue(client.remove(KEY, null, 7, TIMEOUT).join());
         assertNotNull(fake.request("remove"));
+    }
+
+    @Test
+    void moveHitsMoveDataAndDecodesValue() {
+        MoveResult result = client.move(MoveEndpoint.at("queue", 0), MoveEndpoint.scalar("current"), true).join();
+        assertTrue(result.isSuccess());
+        assertEquals(42L, result.getValue().longValue());
+        assertEquals(11, result.getHint().getWeek_hash());
+        assertEquals(22, result.getHint().getStrong_hash());
+        MoveRequest request = fake.request("moveData");
+        assertEquals(0, request.getSrcIndex());
+        assertEquals("current", request.getDstKey().getPayload().getPayload().toString(StandardCharsets.UTF_8));
+        assertTrue(request.getReturnValue());
+        assertFalse(request.getAllowCrossPartition());
     }
 
     @Test

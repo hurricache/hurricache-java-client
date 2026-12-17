@@ -3,6 +3,8 @@ package com.hurricache.client;
 import com.hurricache.client.intf.HurriCacheClientInterface;
 import com.hurricache.client.intf.KeyHintData;
 import com.hurricache.client.intf.Mode;
+import com.hurricache.client.intf.MoveEndpoint;
+import com.hurricache.client.intf.MoveResult;
 import com.hurricache.client.intf.OrderedPayload;
 import com.hurricache.client.intf.OrderedVariant;
 import com.hurricache.client.intf.Payload;
@@ -513,6 +515,15 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
                                               int clientId,
                                               Duration timeout) {
         return execute(hint, c -> c.replace(key, hint, value, ttl, clientId, timeout));
+    }
+
+    @Override
+    public CompletableFuture<MoveResult> move(MoveEndpoint source, MoveEndpoint destination,
+                                              boolean allowCrossPartition, boolean returnValue,
+                                              int clientId, Duration timeout) {
+        return executeWrite(source.getHint(), client -> client.move(source, destination,
+                                                                    allowCrossPartition, returnValue,
+                                                                    clientId, timeout));
     }
 
     @Override

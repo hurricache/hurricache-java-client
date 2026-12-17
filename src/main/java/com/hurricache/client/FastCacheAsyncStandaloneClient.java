@@ -2,6 +2,8 @@ package com.hurricache.client;
 
 import com.hurricache.client.intf.HurriCacheClientInterface;
 import com.hurricache.client.intf.KeyHintData;
+import com.hurricache.client.intf.MoveEndpoint;
+import com.hurricache.client.intf.MoveResult;
 import com.hurricache.client.intf.OrderedPayload;
 import com.hurricache.client.intf.OrderedVariant;
 import com.hurricache.client.intf.Payload;
@@ -108,6 +110,13 @@ public class FastCacheAsyncStandaloneClient implements HurriCacheClientInterface
     @Override
     public CompletableFuture<Variant> replace(byte[] key, KeyHintData hint, Variant value, Duration ttl, int clientId, Duration timeout) {
         return delegate.replace(key, hint, value, ttl, clientId, timeout);
+    }
+
+    @Override
+    public CompletableFuture<MoveResult> move(MoveEndpoint source, MoveEndpoint destination,
+                                              boolean allowCrossPartition, boolean returnValue,
+                                              int clientId, Duration timeout) {
+        return delegate.move(source, destination, allowCrossPartition, returnValue, clientId, timeout);
     }
 
     @Override

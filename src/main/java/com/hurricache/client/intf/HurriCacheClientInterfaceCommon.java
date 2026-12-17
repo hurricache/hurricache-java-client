@@ -56,6 +56,18 @@ public interface HurriCacheClientInterfaceCommon {
      * @param timeout  execution timeout duration.
      * @return a {@link CompletableFuture} returning {@code true} if deletion succeeded.
      */
+    CompletableFuture<MoveResult> move(MoveEndpoint source, MoveEndpoint destination,
+                                       boolean allowCrossPartition, boolean returnValue,
+                                       int clientId, Duration timeout);
+
+    default CompletableFuture<MoveResult> move(MoveEndpoint source, MoveEndpoint destination) {
+        return move(source, destination, false, false, getDefaultClientId(), getDefaultTimeout());
+    }
+
+    default CompletableFuture<MoveResult> move(MoveEndpoint source, MoveEndpoint destination, boolean returnValue) {
+        return move(source, destination, false, returnValue, getDefaultClientId(), getDefaultTimeout());
+    }
+
     CompletableFuture<Boolean> remove(byte[] key, KeyHintData hint, int clientId, Duration timeout);
 
     /**
