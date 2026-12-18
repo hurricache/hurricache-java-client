@@ -42,8 +42,16 @@ public final class MoveEndpoint {
         return at(key, -1L);
     }
 
+    public static MoveEndpoint atTail(byte[] key, KeyHintData hint) {
+        return at(key, hint, -1L);
+    }
+
     public static MoveEndpoint keyed(byte[] key, byte[] elementKey) {
         return new MoveEndpoint(key, null, Payload.of(elementKey));
+    }
+
+    public static MoveEndpoint keyed(byte[] key, KeyHintData hint, byte[] elementKey) {
+        return new MoveEndpoint(key, hint, Payload.of(elementKey));
     }
 
     public static MoveEndpoint keyed(String key, String elementKey) {
@@ -54,12 +62,20 @@ public final class MoveEndpoint {
         return new MoveEndpoint(key, null, selector);
     }
 
+    public static MoveEndpoint ordered(byte[] key, KeyHintData hint, OrderedPayload selector) {
+        return new MoveEndpoint(key, hint, selector);
+    }
+
     public static MoveEndpoint ordered(String key, OrderedPayload selector) {
         return ordered(key.getBytes(StandardCharsets.UTF_8), selector);
     }
 
     public static MoveEndpoint setDestination(byte[] key) {
         return keyed(key, new byte[0]);
+    }
+
+    public static MoveEndpoint setDestination(byte[] key, KeyHintData hint) {
+        return keyed(key, hint, new byte[0]);
     }
 
     public static MoveEndpoint setDestination(String key) {
