@@ -31,7 +31,7 @@ import com.hurricache.grpc.LockRequest;
 import com.hurricache.grpc.LockResponse;
 import com.hurricache.grpc.LockStatus;
 import com.hurricache.grpc.LockType;
-import com.hurricache.grpc.MoveRequest;
+import com.hurricache.grpc.ExchangeRequest;
 import com.hurricache.grpc.OrderedKey;
 import com.hurricache.grpc.OrderedValue;
 import com.hurricache.grpc.RemoveFromContainerRequest;
@@ -166,11 +166,22 @@ class FastCacheAsyncSimpleClientGrpcTest {
         assertEquals(42L, result.getValue().longValue());
         assertEquals(11, result.getHint().getWeek_hash());
         assertEquals(22, result.getHint().getStrong_hash());
-        MoveRequest request = fake.request("moveData");
+        ExchangeRequest request = fake.request("moveData");
         assertEquals(0, request.getSrcIndex());
         assertEquals("current", request.getDstKey().getPayload().getPayload().toString(StandardCharsets.UTF_8));
         assertTrue(request.getReturnValue());
         assertFalse(request.getAllowCrossPartition());
+    }
+
+    @Test
+    void swapHitsSwapData() {
+        MoveResult result = client.swap(MoveEndpoint.at("left", 0), MoveEndpoint.at("right", 1)).join();
+        assertTrue(result.isSuccess());
+        ExchangeRequest request = fake.request("swapData");
+        assertEquals(0, request.getSrcIndex());
+        assertEquals(1, request.getDstIndex());
+        assertFalse(request.getAllowCrossPartition());
+        assertFalse(request.getReturnValue());
     }
 
     @Test

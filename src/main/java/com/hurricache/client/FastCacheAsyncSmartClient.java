@@ -527,6 +527,13 @@ public class FastCacheAsyncSmartClient implements HurriCacheClientInterface {
     }
 
     @Override
+    public CompletableFuture<MoveResult> swap(MoveEndpoint source, MoveEndpoint destination,
+                                              boolean allowCrossPartition, int clientId, Duration timeout) {
+        return executeWrite(source.getHint(), client -> client.swap(source, destination,
+                                                                    allowCrossPartition, clientId, timeout));
+    }
+
+    @Override
     public CompletableFuture<Boolean> containsKey(byte[] key, KeyHintData hint, int clientId, Duration timeout) {
         return execute(hint, c -> c.containsKey(key, hint, clientId, timeout));
     }

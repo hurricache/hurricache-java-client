@@ -68,6 +68,18 @@ public interface HurriCacheClientInterfaceCommon {
         return move(source, destination, false, returnValue, getDefaultClientId(), getDefaultTimeout());
     }
 
+    CompletableFuture<MoveResult> swap(MoveEndpoint source, MoveEndpoint destination,
+                                       boolean allowCrossPartition, int clientId, Duration timeout);
+
+    default CompletableFuture<MoveResult> swap(MoveEndpoint source, MoveEndpoint destination) {
+        return swap(source, destination, false, getDefaultClientId(), getDefaultTimeout());
+    }
+
+    default CompletableFuture<MoveResult> swap(MoveEndpoint source, MoveEndpoint destination,
+                                               boolean allowCrossPartition) {
+        return swap(source, destination, allowCrossPartition, getDefaultClientId(), getDefaultTimeout());
+    }
+
     CompletableFuture<Boolean> remove(byte[] key, KeyHintData hint, int clientId, Duration timeout);
 
     /**

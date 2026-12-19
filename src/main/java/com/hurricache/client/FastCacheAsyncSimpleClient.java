@@ -32,7 +32,7 @@ import com.hurricache.grpc.LockRequest;
 import com.hurricache.grpc.LockResponse;
 import com.hurricache.grpc.LockStatus;
 import com.hurricache.grpc.LockType;
-import com.hurricache.grpc.MoveRequest;
+import com.hurricache.grpc.ExchangeRequest;
 import com.hurricache.grpc.MoveResponse;
 import com.hurricache.grpc.OrderedKey;
 import com.hurricache.grpc.OrderedValue;
@@ -331,7 +331,7 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
         return future;
     }
 
-    private void applyMoveSelector(MoveRequest.Builder builder, MoveEndpoint endpoint, boolean source, int clientId) {
+    private void applyMoveSelector(ExchangeRequest.Builder builder, MoveEndpoint endpoint, boolean source, int clientId) {
         Object selector = endpoint.getSelector();
         if (selector == null) return;
         if (selector instanceof Byte || selector instanceof Short || selector instanceof Integer || selector instanceof Long) {
@@ -366,7 +366,7 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
     public CompletableFuture<MoveResult> move(MoveEndpoint source, MoveEndpoint destination,
                                               boolean allowCrossPartition, boolean returnValue,
                                               int clientId, Duration timeout) {
-        MoveRequest.Builder request = MoveRequest.newBuilder()
+        ExchangeRequest.Builder request = ExchangeRequest.newBuilder()
                 .setSrcKey(KeyValueUtils.createUnorderedKey(source.getKey(), source.getHint(), clientId,
                                                             getDefaultCompressionThreshold()))
                 .setDstKey(KeyValueUtils.createUnorderedKey(destination.getKey(), destination.getHint(), clientId,
@@ -394,6 +394,32 @@ public class FastCacheAsyncSimpleClient implements HurriCacheClientInterface {
                                                  hint.hasWeakHash() ? hint.getWeakHash() : null);
             }
             return new MoveResult(response.getResult(), value, orderedValue,
+                                  response.hasMessage() ? response.getMessage() : null, destinationHint);
+        }));
+        return future;
+    }
+
+    @Override
+    public CompletableFuture<MoveResult> swap(MoveEndpoint source, MoveEndpoint destination,
+                                              boolean allowCrossPartition, int clientId, Duration timeout) {
+        ExchangeRequest.Builder request = ExchangeRequest.newBuilder()
+                .setSrcKey(KeyValueUtils.createUnorderedKey(source.getKey(), source.getHint(), clientId,
+                                                            getDefaultCompressionThreshold()))
+                .setDstKey(KeyValueUtils.createUnorderedKey(destination.getKey(), destination.getHint(), clientId,
+                                                            getDefaultCompressionThreshold()))
+                .setAllowCrossPartition(allowCrossPartition);
+        applyMoveSelector(request, source, true, clientId);
+        applyMoveSelector(request, destination, false, clientId);
+
+        CompletableFuture<MoveResult> future = new CompletableFuture<>();
+        getStub(timeout).swapData(request.build(), new CompletableFutureObserver<>(future, (MoveResponse response) -> {
+            KeyHintData destinationHint = null;
+            if (response.hasDestinationKeyHint()) {
+                com.hurricache.grpc.KeyHint hint = response.getDestinationKeyHint();
+                destinationHint = KeyHintData.of(hint.hasStrongHash() ? hint.getStrongHash() : null,
+                                                 hint.hasWeakHash() ? hint.getWeakHash() : null);
+            }
+            return new MoveResult(response.getResult(), null, null,
                                   response.hasMessage() ? response.getMessage() : null, destinationHint);
         }));
         return future;

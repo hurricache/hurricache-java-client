@@ -23,7 +23,7 @@ import com.hurricache.grpc.KeyPositionRequest;
 import com.hurricache.grpc.LockRequest;
 import com.hurricache.grpc.LockResponse;
 import com.hurricache.grpc.LockStatus;
-import com.hurricache.grpc.MoveRequest;
+import com.hurricache.grpc.ExchangeRequest;
 import com.hurricache.grpc.MoveResponse;
 import com.hurricache.grpc.OrderedKey;
 import com.hurricache.grpc.OrderedValue;
@@ -128,11 +128,17 @@ class FakeHurriCacheService extends HurriCacheGrpcServiceGrpc.HurriCacheGrpcServ
     }
 
     @Override
-    public void moveData(MoveRequest request, StreamObserver<MoveResponse> obs) {
+    public void moveData(ExchangeRequest request, StreamObserver<MoveResponse> obs) {
         requests.put("moveData", request);
-        respond(obs, MoveResponse.newBuilder().setResult(com.hurricache.grpc.MoveResult.MOVE_OK)
+        respond(obs, MoveResponse.newBuilder().setResult(com.hurricache.grpc.ExchangeResult.MOVE_OK)
                 .setValue(intResp(42))
                 .setDestinationKeyHint(KeyHint.newBuilder().setWeakHash(11).setStrongHash(22)).build());
+    }
+
+    @Override
+    public void swapData(ExchangeRequest request, StreamObserver<MoveResponse> obs) {
+        requests.put("swapData", request);
+        respond(obs, MoveResponse.newBuilder().setResult(com.hurricache.grpc.ExchangeResult.SWAP_OK).build());
     }
 
     @Override

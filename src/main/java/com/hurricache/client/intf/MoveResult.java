@@ -1,13 +1,13 @@
 package com.hurricache.client.intf;
 
 public final class MoveResult {
-    private final com.hurricache.grpc.MoveResult status;
+    private final com.hurricache.grpc.ExchangeResult status;
     private final Variant value;
     private final OrderedVariant orderedValue;
     private final String message;
     private final KeyHintData hint;
 
-    public MoveResult(com.hurricache.grpc.MoveResult status, Variant value,
+    public MoveResult(com.hurricache.grpc.ExchangeResult status, Variant value,
                       OrderedVariant orderedValue, String message, KeyHintData hint) {
         this.status = status;
         this.value = value;
@@ -16,7 +16,7 @@ public final class MoveResult {
         this.hint = hint;
     }
 
-    public com.hurricache.grpc.MoveResult getStatus() {
+    public com.hurricache.grpc.ExchangeResult getStatus() {
         return status;
     }
 
@@ -37,6 +37,7 @@ public final class MoveResult {
     }
 
     public boolean isSuccess() {
-        return status == com.hurricache.grpc.MoveResult.MOVE_OK;
+        return status == com.hurricache.grpc.ExchangeResult.MOVE_OK
+                || status == com.hurricache.grpc.ExchangeResult.SWAP_OK;
     }
 }

@@ -128,7 +128,7 @@ message CreateRequest {
   Value value = 3;
 }
 
-message MoveRequest{
+message ExchangeRequest{
   Key srcKey = 1; //source key data
   oneof srcContainerData{
     Key srcContainerKey = 2;
@@ -142,20 +142,26 @@ message MoveRequest{
     uint64 dstIndex=8; //in case of vector/list/queue order will be handled as position order=0 will be add to begin order=uint64_max will add to tail
   }
   bool allow_cross_partition=9; //allow cross partitions move 2 logical partitions of the same node will be locked. It can reduce overall performance false is default
-  bool return_value = 10;
+  bool return_value = 10; //not applicable for swap
 }
 
-enum MoveResult {
+enum ExchangeResult {
   MOVE_OK=0;
+
   MOVE_SRC_NOT_FOUND=1;
   MOVE_DST_NOT_FOUND=2;
   MOVE_NOT_APPLICABLE=3; //placement error
   MOVE_DST_ALREADY_EXIST=4; //cant move destination already exist
   MOVE_DIFFERENT_PARTITIONS=5; //cant move data because different logical partitions used
+
+  SWAP_OK=6;
+  SWAP_SRC_NOT_FOUND=7;
+  SWAP_DST_NOT_FOUND=8;
+  SWAP_DIFFERENT_PARTITIONS=9;
 }
 
 message MoveResponse{
-  MoveResult result=1;
+  ExchangeResult result=1;
   optional ValueResponse value = 2;
   optional string message = 3;
   KeyHint destinationKeyHint = 4;
@@ -387,6 +393,7 @@ enum ReplicationCommandType {
   UPDATE_IN_CONTAINER_BY_KEY = 26;
   UNKNOWN = 27;
   MOVE_DATA = 28;
+  SWAP_DATA = 29;
 }
 
 message BatchCommand {
@@ -406,7 +413,8 @@ message BatchCommand {
     ContainerGetRequest remove_from_container_by_key = 16;
     UpdateContainerRequest update_in_container_by_key = 17;
     AtomicCas compare_and_set = 18;
-    MoveRequest move_data = 8;
+    ExchangeRequest move_data = 8;
+    ExchangeRequest swap_data = 22;
   }
   uint64 version=19;
   uint64 timestamp=20;
@@ -528,5 +536,6 @@ service HurriCacheGrpcService {
   rpc atomicCompareAndSet(AtomicCas) returns (AtomicCasRes) {}
 
   //Atomic Data movement. weak hashes should point to the same logical partition
-  rpc moveData(MoveRequest) returns (MoveResponse){}
+  rpc moveData(ExchangeRequest) returns (MoveResponse){} //move data across containers and scalars.
+  rpc swapData(ExchangeRequest) returns (MoveResponse){}
 }
